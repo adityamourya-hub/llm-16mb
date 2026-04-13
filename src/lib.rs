@@ -1,9 +1,10 @@
+mod kernel;
+
 use pyo3::prelude::*;
 use bit_vec::BitVec;
-use serde::{Serialize, Deserialize};
+use kernel::TernarySubstrate;
 
 #[pyclass]
-#[derive(Serialize, Deserialize, Debug)]
 pub struct InferenceResult {
     #[pyo3(get)]
     pub resonance: f32,
@@ -13,42 +14,51 @@ pub struct InferenceResult {
 
 #[pyclass]
 pub struct LLM16MB {
-    weights: BitVec,
+    substrate: TernarySubstrate,
     dimension: usize,
+    layers: usize,
 }
 
 #[pymethods]
 impl LLM16MB {
     #[new]
     pub fn new(dimension: usize) -> Self {
-        // Initialize with high-entropy void (16MB capacity check)
-        let bit_count = 16 * 1024 * 1024 * 8; // 128M bits
+        // Intelligence density is a function of recursive weight-reutilization.
+        // 14.98MB for weights (after VQ-Embedding table allocation)
+        // 14.98 MB * 8 bits / 1.58 bits/param ≈ 76M parameters
+        let param_count = 76_000_000;
+        
         LLM16MB {
-            weights: BitVec::from_elem(bit_count, false),
+            substrate: TernarySubstrate::new(param_count),
             dimension,
+            layers: 32, // The Rhizome constant
         }
     }
 
-    /// 1-bit Resonant Inference Kernel
+    /// The Pocket Soul Invariant:
+    /// Intelligence density is a holographic resolution constraint.
     pub fn infer(&self, input_vector: Vec<f32>) -> InferenceResult {
-        let mut score: f32 = 0.0;
-        let vec_len = input_vector.len();
+        let mut total_resonance: f32 = 0.0;
         
-        for (i, &val) in input_vector.iter().enumerate() {
-            // Causal XNOR-Popcount logic
-            let bit = self.weights.get(i % self.weights.len()).unwrap_or(false);
-            score += if bit == (val > 0.0) { 1.0 } else { -1.0 };
+        // Parallel inference through recursive rhizome layers
+        for layer in 0..self.layers {
+            let layer_score = self.substrate.rhizome_matmul(&input_vector, layer);
+            total_resonance += layer_score;
         }
+        
+        // Final resonance logic
+        let mean_resonance = total_resonance / (self.layers as f32 * input_vector.len() as f32);
         
         InferenceResult {
-            resonance: score / (vec_len as f32),
-            token_id: (score.abs() as u32) % 1000, 
+            resonance: mean_resonance,
+            token_id: (mean_resonance.abs() * 1000.0) as u32 % 16384, // 16k vocab
         }
     }
 
-    /// Load pruned weights from binary buffer
-    pub fn load_weights(&mut self, buffer: Vec<u8>) {
-        self.weights = BitVec::from_bytes(&buffer);
+    /// Direct weight loading in 1.58-bit packed format
+    pub fn load_ternary_weights(&mut self, pos_buffer: Vec<u8>, neg_buffer: Vec<u8>) {
+        self.substrate.weights_p = BitVec::from_bytes(&pos_buffer);
+        self.substrate.weights_n = BitVec::from_bytes(&neg_buffer);
     }
 }
 

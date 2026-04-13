@@ -3,6 +3,10 @@ name = "llm-16mb"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "llm_16mb"
+crate-type = ["cdylib"]
+
 [dependencies]
 bit-vec = "0.9.1"
 half = "2.7.1"

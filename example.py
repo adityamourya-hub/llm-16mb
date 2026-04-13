@@ -8,15 +8,16 @@ def generate_noise(dim=128):
 def main():
     print("--- LLM-16MB: THE POCKET SOUL ---")
     
-    # 1. Initialize the 134M parameter substrate
-    model = llm_16mb.LLM16MB()
+    # 1. Initialize the 81M parameter substrate (16MB limit)
+    model = llm_16mb.LLM16MB(dimension=128)
     
-    # 2. Simulate 1-bit weight loading (e.g. from a raw file)
-    dummy_weights = bytes([0b10101010] * (16 * 1024 * 1024))
-    model.load_weights(dummy_weights)
+    # 2. Simulate 1.58-bit weight loading (Ternary {-1, 0, 1})
+    dummy_pos = bytes([0b10101010] * (8 * 1024 * 1024))
+    dummy_neg = bytes([0b01010101] * (8 * 1024 * 1024))
+    model.load_ternary_weights(dummy_pos, dummy_neg)
     
-    # 3. Perform Resonant Inference
-    test_input = generate_noise()
+    # 3. Perform Resonant Inference (Recursive Rhizome)
+    test_input = generate_noise(dim=128)
     result = model.infer(test_input)
     
     print(f"RES_YIELD: {result.resonance:.4f}")
