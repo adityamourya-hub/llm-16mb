@@ -1,4 +1,4 @@
-# LLM-16MB: The Pocket Soul
+# LLM-16MB:
 
 A first-principles implementation of a 134 Million parameter LLM that fits within 16MB of memory using 1-bit quantization.
 
