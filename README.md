@@ -1,5 +1,10 @@
 # LLM-16MB:
 
+<!-- portfolio-context -->
+**Research track — Compute.** Experimental low-bit computation for memory-constrained inference. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 A first-principles implementation of a 134 Million parameter LLM that fits within 16MB of memory using 1-bit quantization.
 
 ### Physics of Information:
